@@ -11,13 +11,37 @@ The analysis uses paired tumor and adjacent lung tissue from two patients, P11 a
 | Tumor | `data/T/` | `P11-T1`, `P11-T2`, `P19-T1`, `P19-T2` |
 | Adjacent | `data/B/` | `P11-B1`, `P11-B2`, `P19-B1`, `P19-B2` |
 
-For enrichment, place the human MSigDB Hallmark gene sets in `data/h.all.v2025.1.Hs.symbols.gmt`. This repository contains code only. The matrices, gene sets and processed Seurat objects are excluded.
+For enrichment, place the human MSigDB Hallmark gene sets in `data/h.all.v2025.1.Hs.symbols.gmt`. The matrices, gene sets and processed Seurat objects are not included.
+
+## Reference environment
+
+The original analysis documented R 4.3.2 and Seurat 5.0.3. We tested the core functions on simulated counts with the versions below. This check covered Seurat clustering, five irGSEA scoring methods, CellChat inference and Monocle 2 cell ordering. It did not repeat the patient analysis.
+
+| Component | Versions in the compatibility check |
+| --- | --- |
+| R and Bioconductor | R 4.3.2, Bioconductor 3.18 |
+| Clustering | Seurat 5.0.3, SeuratObject 5.0.1, Matrix 1.6-5, irlba 2.3.5.1 |
+| Enrichment | [irGSEA 3.3.3](https://github.com/chuiqin/irGSEA/tree/67d791cde14cc408a4df9c9ea8055cc5f57a519a), AUCell 1.24.0, UCell 2.6.2, singscore 1.22.0, GSVA 1.50.5, RobustRankAggreg 1.2.1 |
+| Communication | [CellChat 2.1.2](https://github.com/jinworks/CellChat/tree/v2.1.2), [presto 1.0.0](https://github.com/immunogenomics/presto/tree/1.0.0), future 1.33.2 |
+| Pseudotime | monocle 2.30.1, Biobase 2.62.0, VGAM 1.1-10, DDRTree 0.1.5, igraph 2.0.3 |
+| Data and plots | dplyr 1.1.4, tidyr 1.3.1, ggplot2 3.5.0, patchwork 1.2.0, scales 1.3.0, ComplexHeatmap 2.18.0 |
+
+[renv.lock](renv.lock) records the complete R package list for the reference environment, including the GitHub revisions. JASMINE is implemented within irGSEA. CellChat uses presto for the default fast Wilcoxon test.
 
 ## Run in R
 
-The manuscript reports R 4.3.2 and Seurat 5.0.3. Install Seurat, Matrix, dplyr, tidyr, ggplot2, patchwork, scales, irGSEA, AUCell, UCell, singscore, GSVA, ComplexHeatmap, CellChat, future, monocle (version 2), Biobase and VGAM with their dependencies.
+Open a fresh copy of this repository in R 4.3.2. To create a project library, run the following commands from the repository directory.
 
-From the repository directory, run the following commands in order.
+```r
+if (!requireNamespace("renv", quietly = TRUE)) {
+  install.packages("renv", repos = "https://packagemanager.posit.co/cran/2024-04-23")
+}
+renv::activate()
+```
+
+After R restarts in the project, run `renv::restore()`. The lockfile covers R packages. System libraries and compilers may also be needed when building from source.
+
+Run the analysis in this order.
 
 ```r
 source("NSCLC_moDC2.R")
@@ -29,7 +53,7 @@ run_cellchat(bubble_threshold = 0.01)
 run_pseudotime()
 ```
 
-Plots, tables, intermediate objects and per-stage software versions are written to `results/`. Run `package_versions()` to inspect the current R environment.
+Plots, tables, intermediate objects and per-stage software versions are written to `results/`. Run `package_versions()` to inspect the main packages in the current R environment.
 
 ## Analysis notes
 
